@@ -24,7 +24,7 @@ TARGET_HW=nucleo
 else ifeq ($(HW), SPEEDYBEE)
 TARGET_HW=speedybee
 else
-$(error "Must pass HW=NUCLEO or HW=SPEEDYBEE")
+#$(error "Must pass HW=NUCLEO or HW=SPEEDYBEE")
 endif
 TARGET=firmware
 
@@ -230,7 +230,7 @@ C_INCLUDES =  \
 -IMiddlewares/Third_Party/FatFs/src/drivers  \
 -IMiddlewares/Third_Party/FreeRTOS/Source/include \
 -IMiddlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 \
--IMiddlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F
+-IMiddlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F 
 
 
 #C_INCLUDES += \
@@ -320,14 +320,20 @@ clean:
 #######################################
 # convenience targets
 #######################################
-.PHONY: all clean nucleo speedybee
+.PHONY: all clean nucleo speedybee kalman
 
 nucleo: 
 	$(MAKE) HW=NUCLEO
 
 speedybee: 
 	$(MAKE) HW=SPEEDYBEE
-  
+
+kalman:
+	#gcc -c -FPIC -shared -IKalman -o libkalman.so Kalman/test.c
+	gcc -fPIC -IKalman -ICore/Inc -c Kalman/kalman.c -o Kalman/kalman.o
+	gcc -shared Kalman/kalman.o -o Kalman/kalman.so
+	#gcc -fPIC -IKalman -c Kalman/test.c -o Kalman/test.o
+	#gcc -shared Kalman/test.o -o Kalman/test.so
 #######################################
 # dependencies
 #######################################

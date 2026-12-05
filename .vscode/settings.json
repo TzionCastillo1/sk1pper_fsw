@@ -4,5 +4,6 @@
         "stm32f4xx_hal_conf.h": "c",
         "PPM.C": "cpp",
         "servo_types.h": "c"
-    }
+    },
+    "cmake.sourceDirectory": "/home/tzion/Projects/Sk1pper/sk1pper_fsw/Drivers/printf"
 }

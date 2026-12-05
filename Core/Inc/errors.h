@@ -36,6 +36,9 @@ typedef enum error_t
 
     //Control
 
+    //Kalman
+    ERROR_KLMN_INVALID_INIT,
+
 } error_t;
 
 #ifdef __cplusplus
