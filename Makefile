@@ -113,6 +113,7 @@ Core/Src/param_mgr.c \
 Core/Src/sensor_mgr.c \
 Core/Src/link_mgr.c \
 Core/Src/link_mgr_cmd.c \
+Core/Src/flight_mgr.c \
 FATFS/App/fatfs.c \
 FATFS/Target/user_diskio.c \
 Middlewares/Third_Party/FatFs/src/diskio.c \
@@ -132,6 +133,8 @@ Middlewares/Third_Party/FreeRTOS/Source/timers.c \
 Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.c \
 Middlewares/Third_Party/FreeRTOS/Source/portable/MemMang/heap_4.c \
 Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/port.c \
+Kalman/kalman.c 
+#statemachine/FlightMgrSm.c 
 
 
 
@@ -230,7 +233,9 @@ C_INCLUDES =  \
 -IMiddlewares/Third_Party/FatFs/src/drivers  \
 -IMiddlewares/Third_Party/FreeRTOS/Source/include \
 -IMiddlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 \
--IMiddlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F 
+-IMiddlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F \
+-IKalman \
+-Istatemachine
 
 
 #C_INCLUDES += \

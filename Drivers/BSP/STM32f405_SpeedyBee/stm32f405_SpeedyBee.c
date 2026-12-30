@@ -10,6 +10,7 @@
 
 GPIO_TypeDef *GPIO_PORT[LEDn] = {LED2_GPIO_PORT, LED3_GPIO_PORT};
 const uint16_t GPIO_PIN[LEDn] = {LED2_PIN, LED3_PIN};
+GPIO_PinState GPIO_ON_PINSTATE[LEDn] = {GPIO_PIN_RESET, GPIO_PIN_SET};
 
 
 
@@ -72,7 +73,8 @@ void BSP_Led_DeInit(Led_t Led)
  */
 void BSP_LED_On(Led_t Led)
 {
-    HAL_GPIO_WritePin(GPIO_PORT[Led], GPIO_PIN[Led], GPIO_PIN_SET);
+
+    HAL_GPIO_WritePin(GPIO_PORT[Led], GPIO_PIN[Led], GPIO_ON_PINSTATE[Led]);
 }
 
 /**

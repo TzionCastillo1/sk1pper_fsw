@@ -31,6 +31,7 @@
 #include <mavlink.h>
 #include "printf/printf.h"
 #include "link_mgr.h"
+#include "flight_mgr.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -271,27 +272,36 @@ void start_hk(void *argument)
 void start_fm(void *argument)
 {
   /* USER CODE BEGIN start_fm */
-  //Base rate of 200Hz
-  uint32_t base_period_ticks = 5;
-  uint32_t base_tick;
+  //Base rate of 200Hz, should probably not be hardcoded like this
+  int base_period_ticks = 5;
+  int start_tick = osKernelGetTickCount();
+  int next_tick = start_tick + base_period_ticks;
 
-  error_t status = sensormgr_init();
+  error_t status = flight_mgr_init();
 
   if (status != ERROR_OK)
   {
       printf_("Error: %d\r\n", status);
   }
 
-  float gyro[3];
 
   /* Infinite loop */
   for(;;)
   {
-    base_tick = osKernelGetTickCount();
-    sensormgr_update_gyro();
-    sensormgr_update_acc();
-    sensormgr_update_baro();
-    osDelayUntil(base_tick + base_period_ticks);
+
+    int now = osKernelGetTickCount();
+    //int wait = (int32_t)(next_tick - now) > 0 ? next_tick - now : 0;
+
+    //insert message/queue grabber
+
+    //now = osKernelGetTickCount();
+    if ((int32_t)(now - next_tick) >= 0)
+    {
+      next_tick += base_period_ticks;
+      flight_mgr_tick_handler(now - start_tick);
+    }
+    //osDelay(500);
+    //BSP_LED_Toggle(LED_BLUE);
   }
   /* USER CODE END start_fm */
 }
@@ -326,8 +336,8 @@ void start_lm(void *argument)
     new_tick = osKernelGetTickCount();
 
     /******** Insert Base-frequency code ***************/
-    BSP_LED_Toggle(LED_GREEN);   
     link_mgr_rx_msg_process();
+    //This is going to overflow at some point
     link_mgr_tx_msgs(new_tick - start_tick);
     osDelayUntil(new_tick + base_period_ticks); 
   }

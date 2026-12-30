@@ -236,4 +236,5 @@ void link_mgr_byte_received(char new_byte)
 {
     //simply throw the byte into the ring buffer
     ringbuff_push(&uart_ringbuff, new_byte);
+    BSP_LED_Toggle(LED_BLUE);   
 }
