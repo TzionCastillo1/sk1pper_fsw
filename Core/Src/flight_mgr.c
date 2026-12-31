@@ -4,7 +4,7 @@
 
 
 /** Global Variables */
-bool is_armed = false;
+bool is_armed = true;
 
 
 /** End Global Variables */
@@ -34,7 +34,6 @@ error_t flight_mgr_tick_handler(uint32_t time_delta_ticks)
         /**
          * TODO:
          * send relevant state to link manager 
-         * blink_led
          * 
          */
 

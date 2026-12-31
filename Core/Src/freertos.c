@@ -300,8 +300,6 @@ void start_fm(void *argument)
       next_tick += base_period_ticks;
       flight_mgr_tick_handler(now - start_tick);
     }
-    //osDelay(500);
-    //BSP_LED_Toggle(LED_BLUE);
   }
   /* USER CODE END start_fm */
 }
@@ -324,10 +322,10 @@ void start_lm(void *argument)
   uint32_t new_tick;
 
   //Need some way to wait until the sensors are initialized
-  float alt_at_boot;
-  sensormgr_get_baro_alt(&alt_at_boot);
+  //float alt_at_boot;
+  //sensormgr_get_baro_alt(&alt_at_boot);
 
-  link_mgr_init();
+  //link_mgr_init();
 
 
   /* Infinite loop */
@@ -336,10 +334,11 @@ void start_lm(void *argument)
     new_tick = osKernelGetTickCount();
 
     /******** Insert Base-frequency code ***************/
-    link_mgr_rx_msg_process();
-    //This is going to overflow at some point
-    link_mgr_tx_msgs(new_tick - start_tick);
-    osDelayUntil(new_tick + base_period_ticks); 
+    //link_mgr_rx_msg_process();
+    //link_mgr_tx_msgs(new_tick - start_tick);
+    //osDelayUntil(new_tick + base_period_ticks); 
+    osDelayUntil(new_tick + period_ticks_1Hz);
+            BSP_LED_Toggle(LED_BLUE);   
   }
   /* USER CODE END start_lm */
 }

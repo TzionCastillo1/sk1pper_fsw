@@ -9,6 +9,8 @@ const link_mgr_cmd_t lm_cmd_table[] =
 {
     {MAVLINK_MSG_ID_PARAM_REQUEST_LIST, lm_cmd_param_list},
     {MAVLINK_MSG_ID_PARAM_SET, lm_cmd_param_set},
+    {MAVLINK_MSG_ID_HEARTBEAT, lm_cmd_heartbeat},
+    {MAVLINK_MSG_ID_COMMAND_LONG, lm_handle_cmd},
     {LINK_MGR_END_OF_TABLE, 0}
 };
 
@@ -47,4 +49,22 @@ void lm_cmd_param_set(mavlink_message_t *msg)
 void lm_cmd_param_list(mavlink_message_t *msg)
 {
     send_params_sm.idle = false;
+}
+
+void lm_cmd_heartbeat(mavlink_message_t *msg)
+{
+    /**
+     * TODO:
+     * Forward to the flight manager 
+     * 
+     */
+}
+
+void lm_handle_cmd(mavlink_message_t *msg)
+{
+    /**
+     * TODO:
+     * Forward to the flight manager 
+     * 
+     */
 }

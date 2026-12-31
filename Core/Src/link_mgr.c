@@ -158,15 +158,15 @@ error_t link_mgr_tx_msgs(uint32_t time_delta_ticks)
 {
     error_t status = ERROR_OK;
     /******** Insert 10Hz code **************/
-    if(status = link_mgr_send_params(time_delta_ticks)) return status;
+    //if(status = link_mgr_send_params(time_delta_ticks)) return status;
 
     /******** Insert 5Hz code ***************/
     if((time_delta_ticks) % PERIOD_TICK_5HZ == 0)
     {
-      /************** Scaled IMU Message ********************/
-      if(status = link_mgr_send_imu_scaled()) return status; 
-      /************** Altitude Message ********************/
-      if(status = link_mgr_send_alt()) return status;
+        /************** Scaled IMU Message ********************/
+        if(status = link_mgr_send_imu_scaled()) return status; 
+        /************** Altitude Message ********************/
+        if(status = link_mgr_send_alt()) return status;
     }
     
     /******** Insert 1Hz code ***************/
@@ -236,5 +236,4 @@ void link_mgr_byte_received(char new_byte)
 {
     //simply throw the byte into the ring buffer
     ringbuff_push(&uart_ringbuff, new_byte);
-    BSP_LED_Toggle(LED_BLUE);   
 }
