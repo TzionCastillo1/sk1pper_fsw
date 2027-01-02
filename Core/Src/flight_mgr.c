@@ -4,14 +4,14 @@
 
 
 /** Global Variables */
-bool is_armed = true;
+bool is_armed = false;
 
 
 /** End Global Variables */
 
 error_t flight_mgr_init()
 {
-
+    return ERROR_OK;
 }
 
 error_t flight_mgr_tick_handler(uint32_t time_delta_ticks)
@@ -60,8 +60,13 @@ error_t flight_mgr_tick_handler(uint32_t time_delta_ticks)
 }
 
 //What am I going to pass into here? a message struct? 
-error_t flight_mgr_evt_handler()
+error_t flight_mgr_evt_handler(i_msgs_fm_t *i_msg)
 {
-
+    switch(i_msg->type)
+    {
+        case (ARM_DISARM):
+            is_armed = i_msg->data.flag;
+            break;
+    }
 
 }

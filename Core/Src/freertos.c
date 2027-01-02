@@ -32,10 +32,12 @@
 #include "printf/printf.h"
 #include "link_mgr.h"
 #include "flight_mgr.h"
+#include "i_msgs.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 typedef StaticTask_t osStaticThreadDef_t;
+typedef StaticQueue_t osStaticMessageQDef_t;
 typedef StaticSemaphore_t osStaticMutexDef_t;
 /* USER CODE BEGIN PTD */
 
@@ -93,7 +95,7 @@ const osThreadAttr_t housekeeper_attributes = {
 };
 /* Definitions for flight_mgr */
 osThreadId_t flight_mgrHandle;
-uint32_t flight_mgrBuffer[ 1024 ];
+uint32_t flight_mgrBuffer[ 2048 ];
 osStaticThreadDef_t flight_mgrControlBlock;
 const osThreadAttr_t flight_mgr_attributes = {
   .name = "flight_mgr",
@@ -114,6 +116,17 @@ const osThreadAttr_t link_mgr_attributes = {
   .stack_mem = &link_mgrBuffer[0],
   .stack_size = sizeof(link_mgrBuffer),
   .priority = (osPriority_t) osPriorityBelowNormal,
+};
+/* Definitions for fm_queue */
+osMessageQueueId_t fm_queueHandle;
+uint8_t fm_queueBuffer[ 4 * sizeof(i_msgs_fm_t) ];
+osStaticMessageQDef_t fm_queueControlBlock;
+const osMessageQueueAttr_t fm_queue_attributes = {
+  .name = "fm_queue",
+  .cb_mem = &fm_queueControlBlock,
+  .cb_size = sizeof(fm_queueControlBlock),
+  .mq_mem = &fm_queueBuffer,
+  .mq_size = sizeof(fm_queueBuffer)
 };
 /* Definitions for test_mutex */
 osMutexId_t test_mutexHandle;
@@ -161,6 +174,14 @@ void MX_FREERTOS_Init(void) {
   /* USER CODE BEGIN RTOS_TIMERS */
   /* start timers, add new ones, ... */
   /* USER CODE END RTOS_TIMERS */
+
+  /* Create the queue(s) */
+  /* creation of fm_queue */
+  fm_queueHandle = osMessageQueueNew(4, sizeof(i_msgs_fm_t), &fm_queue_attributes);
+  if(fm_queueHandle == NULL)
+  {
+    printf_("fm queue not created, handle failure");
+  }
 
   /* USER CODE BEGIN RTOS_QUEUES */
   /* add queues, ... */
@@ -281,7 +302,7 @@ void start_fm(void *argument)
 
   if (status != ERROR_OK)
   {
-      printf_("Error: %d\r\n", status);
+      printf_("FLight Manager Error: %d\r\n", status);
   }
 
 
@@ -290,16 +311,33 @@ void start_fm(void *argument)
   {
 
     int now = osKernelGetTickCount();
-    //int wait = (int32_t)(next_tick - now) > 0 ? next_tick - now : 0;
+    int wait = (int32_t)(next_tick - now) > 0 ? next_tick - now : 0;
 
-    //insert message/queue grabber
+    /**
+     * TODO:
+     * add code to fetch from the queue(s) 
+     * 
+     */
+    i_msgs_fm_t msg;
+    int status;
+    if ( (status = osMessageQueueGet(fm_queueHandle, &msg, NULL, 0)) == osOK)
+    {
+      printf_("Flight Manager: Event Received\r\n");
+      flight_mgr_evt_handler(&msg);
+    }
+    //else if (status != osErrorResource)
+    //{
+    //  printf_("Flight Manager: Error: %d\r\n", status);
+    //}
 
-    //now = osKernelGetTickCount();
+    
+    now = osKernelGetTickCount();
     if ((int32_t)(now - next_tick) >= 0)
     {
       next_tick += base_period_ticks;
       flight_mgr_tick_handler(now - start_tick);
     }
+    osDelayUntil(next_tick);
   }
   /* USER CODE END start_fm */
 }
@@ -322,10 +360,10 @@ void start_lm(void *argument)
   uint32_t new_tick;
 
   //Need some way to wait until the sensors are initialized
-  //float alt_at_boot;
-  //sensormgr_get_baro_alt(&alt_at_boot);
+  float alt_at_boot;
+  sensormgr_get_baro_alt(&alt_at_boot);
 
-  //link_mgr_init();
+  link_mgr_init(fm_queueHandle);
 
 
   /* Infinite loop */
@@ -334,11 +372,10 @@ void start_lm(void *argument)
     new_tick = osKernelGetTickCount();
 
     /******** Insert Base-frequency code ***************/
-    //link_mgr_rx_msg_process();
-    //link_mgr_tx_msgs(new_tick - start_tick);
-    //osDelayUntil(new_tick + base_period_ticks); 
-    osDelayUntil(new_tick + period_ticks_1Hz);
-            BSP_LED_Toggle(LED_BLUE);   
+    link_mgr_rx_msg_process();
+    link_mgr_tx_msgs(new_tick - start_tick);
+    osDelayUntil(new_tick + base_period_ticks); 
+    BSP_LED_Toggle(LED_BLUE);
   }
   /* USER CODE END start_lm */
 }

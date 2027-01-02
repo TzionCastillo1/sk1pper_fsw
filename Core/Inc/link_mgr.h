@@ -4,6 +4,7 @@
 #include "mavlink.h"
 #include "errors.h"
 #include "stdint.h"
+#include "cmsis_os.h"
 
 #define LINK_MGR_END_OF_TABLE (-1)
 
@@ -31,7 +32,7 @@ typedef error_t (*link_mgr_tx_func_t)(char *data, uint16_t len);
  * 
  * @return error_t 
  */
-error_t link_mgr_init();
+error_t link_mgr_init(osMessageQueueId_t fm_q_handle);
 
 /**
  * @brief send scaled imu message 

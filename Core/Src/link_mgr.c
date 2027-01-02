@@ -31,9 +31,10 @@ send_params_sm_t send_params_sm =
     .delay_ticks = PERIOD_TICK_5HZ,
 };
 
-error_t link_mgr_init()
+error_t link_mgr_init(osMessageQueueId_t fm_q_handle)
 {
     //BSP_link_mgr_tx_func = func;
+    lm_cmd_init(fm_q_handle);
     return ringbuff_init(&uart_ringbuff, uart_rxbuff, sizeof(uart_rxbuff));
 }
 
@@ -158,7 +159,7 @@ error_t link_mgr_tx_msgs(uint32_t time_delta_ticks)
 {
     error_t status = ERROR_OK;
     /******** Insert 10Hz code **************/
-    //if(status = link_mgr_send_params(time_delta_ticks)) return status;
+    if(status = link_mgr_send_params(time_delta_ticks)) return status;
 
     /******** Insert 5Hz code ***************/
     if((time_delta_ticks) % PERIOD_TICK_5HZ == 0)

@@ -2,17 +2,27 @@
 #include "errors.h"
 #include "param_mgr.h"
 #include "stm32f405_SpeedyBee.h"
+#include "i_msgs.h"
+#include "printf/printf.h"
+#include "stdint.h"
 
 static char uart_txbuff[256];
+osMessageQueueId_t fm_queue_handle;
 
 const link_mgr_cmd_t lm_cmd_table[] =
 {
     {MAVLINK_MSG_ID_PARAM_REQUEST_LIST, lm_cmd_param_list},
     {MAVLINK_MSG_ID_PARAM_SET, lm_cmd_param_set},
     {MAVLINK_MSG_ID_HEARTBEAT, lm_cmd_heartbeat},
-    {MAVLINK_MSG_ID_COMMAND_LONG, lm_handle_cmd},
+    {MAVLINK_MSG_ID_COMMAND_LONG, lm_handle_cmd_long},
+    {MAVLINK_MSG_ID_COMMAND_INT, lm_handle_cmd_int},
     {LINK_MGR_END_OF_TABLE, 0}
 };
+
+void lm_cmd_init(osMessageQueueId_t fm_q_handle)
+{
+    fm_queue_handle = fm_q_handle;
+}
 
 void lm_cmd_param_set(mavlink_message_t *msg)
 {
@@ -60,11 +70,60 @@ void lm_cmd_heartbeat(mavlink_message_t *msg)
      */
 }
 
-void lm_handle_cmd(mavlink_message_t *msg)
+void lm_handle_cmd_int(mavlink_message_t *msg)
 {
     /**
      * TODO:
      * Forward to the flight manager 
      * 
      */
+
+    i_msgs_fm_t fm_msg;
+
+    mavlink_command_int_t cmd;
+    mavlink_msg_command_int_decode(msg, &cmd);
+
+    switch(cmd.command)
+    {
+        case(MAV_CMD_COMPONENT_ARM_DISARM):
+            fm_msg.type = ARM_DISARM;
+            fm_msg.data.flag = (bool) cmd.param1;
+            //No blocking, single attempt to post message to fm queue
+            osMessageQueuePut(fm_queue_handle, &fm_msg, NULL, 0);
+            break;
+    }
+}
+
+void lm_handle_cmd_long(mavlink_message_t *msg)
+{
+    /**
+     * TODO:
+     * Forward to the flight manager 
+     * 
+     */
+
+    i_msgs_fm_t fm_msg;
+
+    mavlink_command_long_t cmd;
+    mavlink_msg_command_long_decode(msg, &cmd);
+
+    switch(cmd.command)
+    {
+        case(MAV_CMD_COMPONENT_ARM_DISARM):
+            fm_msg.type = ARM_DISARM;
+            fm_msg.data.flag = (bool) cmd.param1;
+            //No blocking, single attempt to post message to fm queue
+            int status = osMessageQueuePut(fm_queue_handle, &fm_msg, 0U, 0U);
+            if (status != osOK)
+            {
+                printf_("Error: %d\r\n", status);
+            }
+            else
+            {
+                printf_("Posted Arm/Disarm event to Flight Manager\r\n");
+                uint32_t queue_count = osMessageQueueGetCount(fm_queue_handle);
+                printf_("Queue Count: %d\r\n", queue_count);
+            }
+            break;
+    }
 }

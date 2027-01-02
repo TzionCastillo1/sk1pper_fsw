@@ -17,6 +17,7 @@
 
 #include "errors.h"
 #include "stdint.h"
+#include "i_msgs.h"
 
 #define PERIOD_TICK_1HZ 1000
 #define PERIOD_TICK_2HZ 500
@@ -44,6 +45,6 @@ error_t flight_mgr_tick_handler();
  * 
  * @return error_t 
  */
-error_t flight_mgr_evt_handler();
+error_t flight_mgr_evt_handler(i_msgs_fm_t *i_msg);
 
 #endif //FLIGHT_MGR_H

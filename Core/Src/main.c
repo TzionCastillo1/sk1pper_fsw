@@ -58,10 +58,6 @@ char uart4_rxbuff[1];
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 void MX_FREERTOS_Init(void);
-error_t link_mgr_tx(char *data, uint16_t len)
-{
-  HAL_UART_Transmit(&huart4, data, len, 100);
-}
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -91,8 +87,6 @@ void main()
   //Come up with a better solution for initializing this peripheral
   HAL_UART_Receive_IT(&huart4, uart4_rxbuff, sizeof(uart4_rxbuff));
   
-  //link_mgr_init(&link_mgr_tx);
-
   osKernelInitialize();
   MX_FREERTOS_Init();
 
